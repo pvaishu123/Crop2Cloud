@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSarthi - Smart Farm Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.1;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(74, 124, 44, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(95, 163, 59, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(45, 80, 22, 0.3) 0%, transparent 50%);
+            animation: bgFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        /* Header with Glass Effect */
+        .header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: white;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #4a7c2c 0%, #5fa33b 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 20px rgba(74, 124, 44, 0.4);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: white;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hero Section with Farm Image */
+        .hero {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            padding: 0;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, rgba(74, 124, 44, 0.8), rgba(95, 163, 59, 0.8)),
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"><rect fill="%234a7c2c" width="1200" height="400"/><path fill="%235fa33b" d="M0,200 Q300,150 600,200 T1200,200 L1200,400 L0,400 Z"/><circle fill="%23ffd89b" cx="1000" cy="80" r="60"/><path fill="%232d5016" d="M100,300 L120,280 L140,300 M200,300 L220,270 L240,300 M300,300 L320,275 L340,300"/><path fill="%232d5016" d="M500,300 L520,280 L540,300 M600,300 L620,270 L640,300 M700,300 L720,275 L740,300"/><path fill="%232d5016" d="M900,300 L920,280 L940,300 M1000,300 L1020,270 L1040,300 M1100,300 L1120,275 L1140,300"/></svg>');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-content {
+            text-align: center;
+            color: white;
+            padding: 40px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content h2 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .hero-content p {
+            font-size: 22px;
+            opacity: 0.95;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: white;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            text-align: center;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d5016;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Sensor Grid with Enhanced Cards */
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .sensor-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out backwards;
+        }
+
+        .sensor-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #4a7c2c, #5fa33b);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .sensor-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .sensor-card:nth-child(1) { animation-delay: 0.1s; }
+        .sensor-card:nth-child(2) { animation-delay: 0.2s; }
+        .sensor-card:nth-child(3) { animation-delay: 0.3s; }
+        .sensor-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .sensor-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .sensor-icon-lg {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .sensor-info h3 {
+            font-size: 16px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .sensor-value-lg {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2d5016 0%, #4a7c2c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sensor-status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 15px;
+        }
+
+        .status-good {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+            color: white;
+        }
+
+        .status-warning {
+            background: linear-gradient(135deg, #ffc107, #ffb300);
+            color: #fff;
+        }
+
+        .status-danger {
+            background: linear-gradient(135deg, #f44336, #e53935);
+            color: white;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 35px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+        }
+
+        .control-panel h2 {
+            font-size: 28px;
+            color: #2d5016;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .control-btn {
+            padding: 25px;
+            border: none;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-pump {
+            background: linear-gradient(135deg, #42a5f5, #1e88e5);
+            color: white;
+        }
+
+        .btn-roller {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+        }
+
+        .btn-camera {
+            background: linear-gradient(135deg, #ab47bc, #8e24aa);
+            color: white;
+        }
+
+        .btn-automation {
+            background: linear-gradient(135deg, #ff7043, #f4511e);
+            color: white;
+        }
+
+        .control-btn-icon {
+            font-size: 40px;
+        }
+
+        /* Weather Widget */
+        .weather-widget {
+            background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+            border-radius: 25px;
+            padding: 35px;
+            color: white;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weather-widget::before {
+            content: '🌞';
+            position: absolute;
+            right: -20px;
+            top: -20px;
+            font-size: 150px;
+            opacity: 0.2;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .weather-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .weather-temp {
+            font-size: 64px;
+            font-weight: 800;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .weather-desc {
+            font-size: 24px;
+            opacity: 0.95;
+            margin-top: 10px;
+        }
+
+        /* Alerts Section */
+        .alerts {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .alerts h2 {
+            font-size: 24px;
+            color: #2d5016;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-item {
+            padding: 18px 22px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideInRight 0.5s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-left: 4px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .alert-warning {
+            background: linear-gradient(135deg, #fff3e0, #ffe0b2);
+            border-left: 4px solid #ff9800;
+            color: #e65100;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            border-left: 4px solid #f44336;
+            color: #c62828;
+        }
+
+        /* Refresh Button */
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4a7c2c, #5fa33b);
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(74, 124, 44, 0.4);
+            transition: all 0.3s ease;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .refresh-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 35px rgba(74, 124, 44, 0.5);
+        }
+
+        .refresh-btn:active {
+            animation: spin 0.5s ease;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .hero-content h2 {
+                font-size: 32px;
+            }
+
+            .sensor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .control-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🌾</div>
+            <h1>AgriSarthi</h1>
+        </div>
+        <div class="user-info">
+            <span id="welcomeText">Welcome, Farmer!</span>
+            <!-- User Avatar -->
+            <a href="description.html" class="avatar-link">
+        <div class="user-avatar">👤</div>
+        </a>
+    </header>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <a href="temperature.html" style="text-decoration: none; color: inherit;">
+                <div class="hero-image">
+                    <div class="hero-content">
+                        <h2>Smart Farm Monitoring</h2>
+                        <p>Real-time insights for better farming</p>
+                    </div>
+                </div>
+            </a>
+            <div class="hero-stats">
+                <a href="temperature.html" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card">
+                        <div class="stat-icon">🌡️</div>
+                        <div class="stat-value" id="quickTemp">--°C</div>
+                        <div class="stat-label">Temperature</div>
+                        <span class="sensor-status-badge status-good" id="soilStatus">Normal</span>
+                    </div>
+                </a>
+                <a href="humidity.html" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card">
+                        <div class="stat-icon">💧</div>
+                        <div class="stat-value" id="quickHumid">--%</div>
+                        <div class="stat-label">Humidity</div>
+                        <span class="sensor-status-badge status-good" id="soilStatus">Normal</span>
+                    </div>
+                </a>
+                <a href="soil-moisture.html" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card">
+                        <div class="stat-icon">🌱</div>
+                        <div class="stat-value" id="quickSoil">--%</div>
+                        <div class="stat-label">Soil Moisture</div>
+                        <span class="sensor-status-badge status-good" id="soilStatus">Normal</span>
+                    </div>
+                </a>
+                <a href="water-level.html" style="text-decoration: none; color: inherit;">
+                    <div class="stat-card">
+                        <div class="stat-icon">🚰</div>
+                        <div class="stat-value" id="quickWater">--%</div>
+                        <div class="stat-label">Water Level</div>
+                        <span class="sensor-status-badge status-good" id="soilStatus">Normal</span>
+                    </div>
+                </a>
+            </div>
+        </div> 
+
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <h2>⚙️ Control Center</h2>
+            <div class="control-buttons">
+                <a href="tank.html" style="text-decoration: none;">
+                    <button class="control-btn btn-pump">
+                        <span class="control-btn-icon">💧</span>
+                        <span>Pump Control</span>
+                    </button>
+                </a>
+                <a href="roller.html" style="text-decoration: none;">
+                    <button class="control-btn btn-roller">
+                        <span class="control-btn-icon">🚜</span>
+                        <span>Roller Control</span>
+                    </button>
+                </a>
+                <a href="login.html" style="text-decoration: none;">
+                    <button class="control-btn btn-camera">
+                        <span class="control-btn-icon">📷</span>
+                        <span>Plant Health</span>
+                    </button>
+                </a>
+                <a href="login.html" style="text-decoration: none;">
+                    <button class="control-btn btn-automation">
+                        <span class="control-btn-icon">🤖</span>
+                        <span>Automation</span>
+                    </button>
+                </a>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div class="alerts">
+            <h2>🔔 System Alerts</h2>
+            <div id="alertsContainer">
+                <div class="alert-item alert-success">
+                    <span>✅</span>
+                    <span>All systems operating normally</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Refresh Button -->
+    <button class="refresh-btn" onclick="loadData()" title="Refresh Data">
+        🔄
+    </button>
+
+    <script>
+        // Simulated sensor data (replace with actual ThingSpeak API calls)
+       
+        function loadData() {
+
+            const channelID = "YOUR_CHANNEL_ID";
+            const apiKey = "YOUR_READ_API_KEY";
+
+    async function fetchThingSpeakData() {
+  const url = `https://api.thingspeak.com/channels/${channelID}/feeds.json?api_key=${apiKey}&results=1`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const latest = data.feeds[0];
+
+    // Assuming field1 = moisture, field2 = temperature, field3 = humidity
+    const moisture = parseFloat(latest.field1);
+    const temp = parseFloat(latest.field2);
+    const humidity = parseFloat(latest.field3);
+
+    setMoisture(moisture);
+    tempVal.textContent = temp.toFixed(1);
+    humidVal.textContent = humidity.toFixed(0);
+    tempTrend.textContent = temp > 25 ? "Warming" : "Cooling";
+    humidTrend.textContent = humidity > 55 ? "Humid" : "Drying";
+    gaugeStatus.textContent = "Last updated from ThingSpeak";
+  } catch (err) {
+    console.error("ThingSpeak fetch error:", err);
+    gaugeStatus.textContent = "Error fetching data";
+  }
+}        
+
+            
+            // Simulate random sensor data
+            const temp = (20 + Math.random() * 15).toFixed(1);
+            const humid = (40 + Math.random() * 40).toFixed(1);
+            const soil = (30 + Math.random() * 40).toFixed(1);
+            const water = (50 + Math.random() * 40).toFixed(1);
+
+            // Update quick stats
+            document.getElementById('quickTemp').textContent = temp + '°C';
+            document.getElementById('quickHumid').textContent = humid + '%';
+            document.getElementById('quickSoil').textContent = soil + '%';
+            document.getElementById('quickWater').textContent = water + '%';
+
+            // Update detailed values
+            document.getElementById('tempValue').textContent = temp + '°C';
+            document.getElementById('humidValue').textContent = humid + '%';
+            document.getElementById('soilValue').textContent = soil + '%';
+            document.getElementById('waterValue').textContent = water + '%';
+
+            // Update status badges
+            updateStatus('tempStatus', temp, 15, 35);
+            updateStatus('humidStatus', humid, 40, 80);
+            updateStatus('soilStatus', soil, 30, 70);
+            updateStatus('waterStatus', water, 20, 100);
+
+            // Update alerts
+            updateAlerts(temp, humid, soil, water);
+
+            console.log('✅ Data refreshed');
+        }
+
+        function updateStatus(elementId, value, min, max) {
+            const el = document.getElementById(elementId);
+            if (value < min) {
+                el.className = 'sensor-status-badge status-warning';
+                el.textContent = 'Low';
+            } else if (value > max) {
+                el.className = 'sensor-status-badge status-danger';
+                el.textContent = 'High';
+            } else {
+                el.className = 'sensor-status-badge status-good';
+                el.textContent = 'Normal';
+            }
+        }
+
+        function updateAlerts(temp, humid, soil, water) {
+            const container = document.getElementById('alertsContainer');
+            container.innerHTML = '';
+
+            let hasAlert = false;
+
+            if (soil < 30) {
+                container.innerHTML += `
+                    <div class="alert-item alert-warning">
+                        <span>⚠️</span>
+                        <span>Low soil moisture detected! Consider irrigation.</span>
+                    </div>
+                `;
+                hasAlert = true;
+            }
+
+            if (temp > 35) {
+                container.innerHTML += `
+                    <div class="alert-item alert-danger">
+                        <span>🌡️</span>
+                        <span>High temperature alert! Monitor crop health.</span>
+                    </div>
+                `;
+                hasAlert = true;
+            }
+
+            if (water < 20) {
+                container.innerHTML += `
+                    <div class="alert-item alert-danger">
+                        <span>💧</span>
+                        <span>Low Water Flow in tank!</span>
+                    </div>
+                `;
+                hasAlert = true;
+            }
+
+            if (!hasAlert) {
+                container.innerHTML = `
+                    <div class="alert-item alert-success">
+                        <span>✅</span>
+                        <span>All systems operating normally</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('load', () => {
+            loadData();
+            // Auto-refresh every 15 seconds
+            setInterval(loadData, 15000);
+        });
+    </script>
+</body>
+</html>

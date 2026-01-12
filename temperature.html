@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm Temperature Dashboard</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            background:
+                linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.65)),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.6);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 34px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        header p {
+            margin-top: 8px;
+            font-size: 14px;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: 0.4s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+        }
+
+        .card h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        .temp-value {
+            text-align: center;
+            font-size: 58px;
+            font-weight: bold;
+            color: #7CFF00;
+            text-shadow: 0 0 20px rgba(124,255,0,0.6);
+        }
+
+        .temp-status {
+            margin-top: 12px;
+            text-align: center;
+            padding: 10px 24px;
+            border-radius: 25px;
+            background: rgba(124,255,0,0.35);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 26px;
+            }
+            .temp-value {
+                font-size: 44px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Farm Monitoring</h1>
+    <p>Real-Time Temperature Visualization</p>
+</header>
+
+<main>
+    <div class="dashboard">
+
+        <!-- Temperature Display -->
+        <div class="card">
+            <h2>Current Temperature</h2>
+            <div class="temp-value" id="temperature">Loading...</div>
+            <div class="temp-status">Normal</div>
+        </div>
+
+        <!-- Temperature Graph -->
+        <div class="card">
+            <h2>Temperature Trend</h2>
+            <canvas id="tempChart"></canvas>
+        </div>
+
+    </div>
+</main>
+
+<footer>
+    <p>© 2026 AgriSaarthi | Smart Agriculture Dashboard</p>
+</footer>
+
+<script>
+    const ctx = document.getElementById('tempChart').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['06 AM', '08 AM', '10 AM', '12 PM', '02 PM', '04 PM'],
+            datasets: [{
+                label: 'Temperature (°C)',
+                data: [22, 24, 26, 28, 27, 26],
+                borderColor: '#7CFF00',
+                backgroundColor: 'rgba(124,255,0,0.15)',
+                borderWidth: 3,
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: { color: 'white' }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: 'white' },
+                    grid: { color: 'rgba(255,255,255,0.1)' }
+                },
+                y: {
+                    ticks: { color: 'white' },
+                    grid: { color: 'rgba(255,255,255,0.1)' }
+                }
+            }
+        }
+    });
+
+    // ThingSpeak API details
+    const apiKey = "WKPGLE3PBQ95Z3OI"; // Read API Key
+    const channelId = "3225609";
+    const fieldId = "1"; // Assuming temperature data is stored in field 1
+
+    async function fetchTemperature() {
+        try {
+            const response = await fetch(`https://api.thingspeak.com/channels/${channelId}/fields/${fieldId}.json?api_key=${apiKey}&results=1`);
+            const data = await response.json();
+
+            if (data.feeds && data.feeds.length > 0) {
+                const latestEntry = data.feeds[0];
+                const temperature = latestEntry[`field${fieldId}`];
+                document.getElementById("temperature").textContent = `${temperature}°C`;
+            } else {
+                document.getElementById("temperature").textContent = "No temperature data available.";
+            }
+        } catch (error) {
+            console.error("Error fetching temperature data:", error);
+            document.getElementById("temperature").textContent = "Error fetching temperature data.";
+        }
+    }
+
+    // Fetch temperature data on page load
+    fetchTemperature();
+</script>
+
+</body>
+</html>

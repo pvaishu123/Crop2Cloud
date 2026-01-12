@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSarthi - Smart Agriculture Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">AgriSarthi</div>
+            <ul class="nav-menu">
+                <li><a class="nav-item active" href="#dashboard">📊 Dashboard</a></li>
+                <li><a class="nav-item" href="#alerts">🔔 Alerts</a></li>
+                <li><a class="nav-item" href="#plant">🌿 Plant Health</a></li>
+                <li><a class="nav-item" href="#settings">⚙️ Settings</a></li>
+                <li><a class="nav-item" href="#logout">🚪 Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="welcome">
+                    <h1>Welcome Back! 👋</h1>
+                    <p class="subtitle">Last Updated: <span id="last-update">--</span></p>
+                </div>
+                <div class="user-info">
+                    <div class="notification" onclick="showNotifications()">
+                        🔔
+                        <span class="badge" id="alert-count">0</span>
+                    </div>
+                    <div class="user-profile">
+                        <div class="avatar">FM</div>
+                        <span>Farmer</span>
+                    </div>
+                </div>
+            </div>
+
+            <section id="dashboard" class="page-section active-section">
+                <!-- API Configuration Notice -->
+                <div class="config-notice" id="config-notice">
+                    <strong>⚙️ Configure ThingSpeak:</strong>
+                    Click Settings to enter your Channel ID and API Keys
+                </div>
+
+                <!-- Sensor Cards -->
+                <div class="sensor-grid">
+                    <div class="sensor-card temp">
+                        <div class="sensor-header">
+                            <span class="sensor-icon">🌡️</span>
+                            <span class="sensor-status" id="temp-status">--</span>
+                        </div>
+                        <div class="sensor-value" id="temp">--°C</div>
+                        <div class="sensor-label">Temperature</div>
+                    </div>
+
+                    <div class="sensor-card moisture">
+                        <div class="sensor-header">
+                            <span class="sensor-icon">💧</span>
+                            <span class="sensor-status" id="moisture-status">--</span>
+                        </div>
+                        <div class="sensor-value" id="moisture">--%</div>
+                        <div class="sensor-label">Soil Moisture</div>
+                    </div>
+
+                    <div class="sensor-card humidity">
+                        <div class="sensor-header">
+                            <span class="sensor-icon">💨</span>
+                            <span class="sensor-status" id="humidity-status">--</span>
+                        </div>
+                        <div class="sensor-value" id="humidity">--%</div>
+                        <div class="sensor-label">Humidity</div>
+                    </div>
+
+                    <div class="sensor-card light">
+                        <div class="sensor-header">
+                            <span class="sensor-icon">☀️</span>
+                            <span class="sensor-status" id="light-status">--</span>
+                        </div>
+                        <div class="sensor-value" id="light">-- Lux</div>
+                        <div class="sensor-label">Light Intensity</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3>Temperature Trend (Last 24 Hours)</h3>
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Soil Moisture Trend (Last 24 Hours)</h3>
+                        <canvas id="moistureChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <section id="alerts" class="page-section">
+                <!-- Alerts content -->
+                <div class="alerts-section">
+                    <div class="panel-title">🔔 Active Alerts</div>
+                    <div id="alerts-container">
+                        <p class="no-alerts">No active alerts. All systems normal! ✅</p>
+                    </div>
+                </div>
+
+            </section>
+
+            <section id="plant" class="page-section">
+                <!-- Plant Health content -->
+                <div class="plant-health">
+                    <div class="panel-title">🌿 Plant Health Scanner</div>
+                    <div class="scan-area" id="scan-area">
+                        <div style="font-size: 48px; margin-bottom: 20px;">🍃</div>
+                        <p>Upload or capture leaf image for AI disease detection</p>
+                        <input type="file" id="plant-image" accept="image/*" style="display: none;"
+                            onchange="previewImage(event)">
+                    </div>
+                    <div style="text-align: center;">
+                        <button class="scan-btn" onclick="document.getElementById('plant-image').click()">📸 Upload
+                            Image</button>
+                        <button class="scan-btn" onclick="captureFromCamera()" style="margin-left: 10px;">📷 Capture
+                            from
+                            ESP32-CAM</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="settings" class="page-section">
+                <!-- Settings / Modal trigger -->
+                    <div class="modal-content">
+                        <span class="close" onclick="closeSettings()">&times;</span>
+                        <h2>⚙️ ThingSpeak Configuration</h2>
+                        <div class="form-group">
+                            <label>Channel ID:</label>
+                            <input type="text" id="channel-id" placeholder="Enter your ThingSpeak Channel ID">
+                        </div>
+                        <div class="form-group">
+                            <label>Read API Key:</label>
+                            <input type="text" id="read-api-key" placeholder="Enter your Read API Key">
+                        </div>
+                        <div class="form-group">
+                            <label>Write API Key (for controls):</label>
+                            <input type="text" id="write-api-key" placeholder="Enter your Write API Key">
+                        </div>
+                        <div class="form-group">
+                            <label>Update Interval (seconds):</label>
+                            <input type="number" id="update-interval" value="15" min="5" max="60">
+                        </div>
+                        <button class="save-btn" onclick="saveSettings()">💾 Save Configuration</button>
+                        <div class="api-help">
+                            <h4>📖 How to get API Keys:</h4>
+                            <ol>
+                                <li>Go to <a href="https://thingspeak.com" target="_blank">ThingSpeak.com</a></li>
+                                <li>Create a channel with 6 fields</li>
+                                <li>Copy Channel ID and API Keys from API Keys tab</li>
+                                <li>Paste them here and click Save</li>
+                            </ol>
+                        </div>
+                    </div>
+            </section>
+
+            <section id="logout" class="page-section">
+                <h2>You have been logged out</h2>
+            </section>
+
+        </div>
+
+    </div>
+    <script>
+        const navItems = document.querySelectorAll(".nav-item");
+        const sections = document.querySelectorAll(".page-section");
+
+        navItems.forEach(item => {
+            item.addEventListener("click", () => {
+                const target = item.getAttribute("href").substring(1);
+
+                // Remove active from menu
+                navItems.forEach(i => i.classList.remove("active"));
+                item.classList.add("active");
+
+                // Hide all sections
+                sections.forEach(sec => sec.classList.remove("active-section"));
+
+                // Show selected section
+                document.getElementById(target).classList.add("active-section");
+            });
+        });
+    </script>
+    <script src="script.js"></script>
+</body>
+
+
+</html>
